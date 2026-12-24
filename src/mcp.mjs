@@ -1,0 +1,145 @@
+import readline from 'node:readline';
+import {
+  buildToonflowPreset,
+  compileEpisode,
+  estimateEpisodeCost,
+} from './bridge.mjs';
+
+const TOOLS = [
+  {
+    name: 'generate_toonflow_preset',
+    description:
+      'Generate unified OpenAI-compatible Text, Image, and Video provider presets for Toonflow-app and short-drama pipelines.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        baseUrl: {
+          type: 'string',
+          description: 'Gateway base URL (defaults to https://api.ainestracloud.com/v1)',
+        },
+      },
+    },
+  },
+  {
+    name: 'compile_episode_prompts',
+    description:
+      'Compile a Toonflow episode JSON by locking character visual traits and style bible into every shot prompt with deterministic idempotency keys.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        episode: {
+          type: 'object',
+          description: 'Episode JSON with characters, styleBible, and shots array.',
+        },
+      },
+      required: ['episode'],
+    },
+  },
+  {
+    name: 'estimate_episode_cost',
+    description:
+      'Estimate pre-flight video rendering credits for a compiled or raw Toonflow episode before submitting paid video tasks.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        episode: {
+          type: 'object',
+          description: 'Raw episode JSON object.',
+        },
+      },
+      required: ['episode'],
+    },
+  },
+];
+
+export async function handleRpcMessage(msg) {
+  if (!msg || typeof msg !== 'object') return null;
+  const { id, method, params } = msg;
+
+  if (method === 'initialize') {
+    return {
+      jsonrpc: '2.0',
+      id,
+      result: {
+        protocolVersion: '2024-11-05',
+        capabilities: { tools: {} },
+        serverInfo: { name: 'toonflow-media-bridge', version: '1.0.0' },
+      },
+    };
+  }
+
+  if (method === 'notifications/initialized') {
+    return null;
+  }
+
+  if (method === 'tools/list') {
+    return {
+      jsonrpc: '2.0',
+      id,
+      result: { tools: TOOLS },
+    };
+  }
+
+  if (method === 'tools/call') {
+    const toolName = params?.name;
+    const args = params?.arguments || {};
+    try {
+      let payload;
+      if (toolName === 'generate_toonflow_preset') {
+        payload = buildToonflowPreset({ baseUrl: args.baseUrl });
+      } else if (toolName === 'compile_episode_prompts') {
+        payload = compileEpisode(args.episode);
+      } else if (toolName === 'estimate_episode_cost') {
+        const compiled = compileEpisode(args.episode);
+        payload = await estimateEpisodeCost(compiled, { live: false });
+      } else {
+        return {
+          jsonrpc: '2.0',
+          id,
+          error: { code: -32601, message: `Unknown tool: ${toolName}` },
+        };
+      }
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }],
+        },
+      };
+    } catch (err) {
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          isError: true,
+          content: [{ type: 'text', text: String(err?.message || err) }],
+        },
+      };
+    }
+  }
+
+  return {
+    jsonrpc: '2.0',
+    id,
+    error: { code: -32601, message: `Method not found: ${method}` },
+  };
+}
+
+export function startMcpServer() {
+  const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+  rl.on('line', async (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    try {
+      const msg = JSON.parse(trimmed);
+      const reply = await handleRpcMessage(msg);
+      if (reply) {
+        process.stdout.write(`${JSON.stringify(reply)}\n`);
+      }
+    } catch (err) {
+      process.stdout.write(
+        `${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: String(err?.message || err) } })}\n`,
+      );
+    }
+  });
+}

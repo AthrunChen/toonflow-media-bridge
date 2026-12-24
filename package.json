@@ -1,0 +1,33 @@
+{
+  "name": "toonflow-media-bridge",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI & MCP server connecting Toonflow-app and AI short-drama storyboards to unified Text, Image, and Video APIs with character-locked prompts, pre-flight cost estimates, and idempotent resumable rendering.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "toonflow-media-bridge": "./bin/toonflow-media-bridge.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "toonflow",
+    "ai-short-drama",
+    "storyboard",
+    "ai-video",
+    "seedance",
+    "kling",
+    "veo",
+    "mcp-server",
+    "openai-compatible",
+    "ainestra"
+  ],
+  "author": "AthrunChen",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AthrunChen/toonflow-media-bridge.git"
+  }
+}

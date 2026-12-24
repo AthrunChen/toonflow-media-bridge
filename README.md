@@ -1,0 +1,91 @@
+# Toonflow Media Bridge
+
+Zero-dependency CLI and MCP server connecting **[Toonflow](https://github.com/HBAI-Ltd/Toonflow-app)** (MIT) and AI short-drama storyboards to **unified Text, Image, and Async Video APIs** — with **character-sheet visual trait locking**, **zero-cost pre-flight video credit estimation** (`/v1/videos/estimate`), **offline SVG dry-run previews**, and **idempotent resumable batch rendering** (`Idempotency-Key` + SHA-256 checkpoint state).
+
+> Runs on Node.js 20+ with **zero `npm install`**. Defaults to [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=toonflow-media-bridge) (`https://api.ainestracloud.com/v1` — unify script LLMs, 4K/8K image models, and Seedance/Kling/Veo/Wan/MiniMax video generation behind one API key; see [API docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=toonflow-media-bridge)), or point `--base-url` at any compatible gateway.
+
+## Why Toonflow Media Bridge?
+
+AI short-drama creators (`novel → script → character sheet → storyboard → images → video`) typically hit three friction points:
+
+1. **Fragmented API Keys**: Separate accounts for scriptwriting LLMs, character/keyframe image generation, and video synthesis. `preset` outputs one unified multi-lane config.
+2. **Character Drift Across Shots**: Re-typing character traits by hand leads to wardrobe and face drift. `compile` deterministically injects locked character anchors and a shared `styleBible` into every shot prompt.
+3. **Expensive Re-Renders on Retry**: Retrying a failed batch without idempotency keys or caching double-charges video tasks. `render` derives a deterministic SHA-256 `Idempotency-Key` per shot and checkpoints progress in `.toonflow-bridge.state.json` (API keys are never stored on disk).
+
+## Quick Start (No npm Registry Required)
+
+```bash
+# 1. Run an instant zero-key 3-shot vertical 9:16 episode demo
+npx -y github:AthrunChen/toonflow-media-bridge demo
+
+# 2. Print a unified Text + Image + Video preset for Toonflow-app
+npx -y github:AthrunChen/toonflow-media-bridge preset
+
+# 3. Scaffold a starter episode.json with locked characters & shots
+npx -y github:AthrunChen/toonflow-media-bridge init ./ep01 --title "Neon Alley" --aspect 9:16
+
+# 4. Compile character-locked prompts and run a pre-flight cost quote
+npx -y github:AthrunChen/toonflow-media-bridge compile ./ep01/episode.json --out ./ep01/compiled.json
+npx -y github:AthrunChen/toonflow-media-bridge estimate ./ep01/episode.json
+
+# 5. Preview offline SVG frames before spending credits, then render live with resumable checkpoints
+npx -y github:AthrunChen/toonflow-media-bridge render ./ep01/episode.json --out-dir ./ep01/renders --dry-run
+AINESTRA_API_KEY="<YOUR_API_KEY>" \
+  npx -y github:AthrunChen/toonflow-media-bridge render ./ep01/episode.json --out-dir ./ep01/renders --include-video
+```
+
+Or clone and run locally with Node.js 20+:
+
+```bash
+git clone https://github.com/AthrunChen/toonflow-media-bridge.git
+cd toonflow-media-bridge
+node bin/toonflow-media-bridge.mjs demo
+```
+
+## Built-in MCP Server
+
+Expose `generate_toonflow_preset`, `compile_episode_prompts`, and `estimate_episode_cost` to Claude Code, Codex CLI, or Cursor:
+
+```json
+{
+  "mcpServers": {
+    "toonflow-media-bridge": {
+      "command": "npx",
+      "args": ["-y", "github:AthrunChen/toonflow-media-bridge", "mcp"]
+    }
+  }
+}
+```
+
+## 中文简介
+
+`toonflow-media-bridge` 是一款零依赖开源命令行工具与 MCP Server，面向 **Toonflow（MIT）与 AI 漫剧/短剧分镜工作流**：
+- **单 Key 统一接入**：一键输出文本编剧、角色分镜出图与异步视频生成（Seedance / Kling / Veo / Wan / MiniMax）三合一网关预设；
+- **角色外观锁定**：`compile` 自动将角色视觉锚点与统一画风（`styleBible`）注入每一镜，降低跨镜头人物漂移；
+- **零成本预估与幂等断点续传**：`estimate` 支持出片前询价，`render` 支持离线 SVG 预览、SHA-256 断点复用与 `Idempotency-Key` 防重复扣费，适配 [Ainestra Cloud](https://ainestracloud.com/zh-hans/?utm_source=github&utm_medium=oss&utm_campaign=toonflow-media-bridge) 及任意 OpenAI 兼容网关。
+
+## Testing
+
+```bash
+npm test
+```
+
+All tests run offline against an ephemeral local mock gateway using Node's built-in `node:test`.
+
+## Related Open-Source Tools
+
+- [storyboard-asset-kit](https://github.com/AthrunChen/storyboard-asset-kit) — Multimodal storyboard-to-video asset pipeline CLI
+- [hyperframes-ai-assets](https://github.com/AthrunChen/hyperframes-ai-assets) — Declarative AI visual asset generator, lockfile cache & MCP server for HyperFrames / HTML video compositions
+- [ainestra-multimodal-mcp](https://github.com/AthrunChen/ainestra-multimodal-mcp) — MCP server for unified image, video, music, and 3D generation
+- [agent-eval-matrix](https://github.com/AthrunChen/agent-eval-matrix) — Multi-model LLM eval harness with 4 deterministic graders and best-value cost-savings routing
+- [llm-gateway-smoke](https://github.com/AthrunChen/llm-gateway-smoke) — Multi-protocol conformance, SSE TTFT & failover smoke verifier with JUnit XML CI reports
+- [prompt-cache-radar](https://github.com/AthrunChen/prompt-cache-radar) — Local diagnostic proxy & MCP server inspecting Anthropic/OpenAI prompt cache hit rates and prefix drift
+- [mcp-tool-token-budget](https://github.com/AthrunChen/mcp-tool-token-budget) — CLI & MCP server auditing MCP tool schemas for context-window token bloat and CI budgets
+- [coding-agent-env-setup](https://github.com/AthrunChen/coding-agent-env-setup) — One-command config doctor for Claude Code, Codex, Cline, and OpenCode
+- [ai-model-price-bench](https://github.com/AthrunChen/ai-model-price-bench) — Real-time LLM pricing & latency benchmarking CLI
+- [ainestra-cli](https://github.com/AthrunChen/ainestra-cli) — Terminal CLI for multi-vendor LLM chat and multimodal workflows
+
+## Attribution & License
+
+- Independent MIT companion utility built for public JSON/HTTP workflows inspired by open-source AI video ecosystems (`HBAI-Ltd/Toonflow-app`, `heygen-com/hyperframes`, `nexu-io/openmotion`).
+- MIT License © 2026 AthrunChen
