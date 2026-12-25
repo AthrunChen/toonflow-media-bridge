@@ -69,6 +69,15 @@ Expose `generate_toonflow_preset`, `compile_episode_prompts`, and `estimate_epis
 - **角色外观锁定**：`compile` 自动将角色视觉锚点与统一画风（`styleBible`）注入每一镜，降低跨镜头人物漂移；
 - **零成本预估与幂等断点续传**：`estimate` 支持出片前询价，`render` 支持离线 SVG 预览、SHA-256 断点复用与 `Idempotency-Key` 防重复扣费，适配 [Ainestra Cloud](https://ainestracloud.com/zh-hans/?utm_source=github&utm_medium=oss&utm_campaign=toonflow-media-bridge) 及任意 OpenAI 兼容网关。
 
+
+### Docker (GHCR)
+
+Run the published multi-arch (`linux/amd64`, `linux/arm64`) OCI container image directly:
+
+```bash
+docker run --rm -i -e AINESTRA_API_KEY="sk-your-key" ghcr.io/athrunchen/toonflow-media-bridge:latest
+```
+
 ## Testing
 
 ```bash
