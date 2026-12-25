@@ -1,5 +1,8 @@
 # Toonflow Media Bridge
 
+[![Glama MCP Server Score](https://glama.ai/mcp/servers/AthrunChen/toonflow-media-bridge/badges/score.svg)](https://glama.ai/mcp/servers/AthrunChen/toonflow-media-bridge)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-Active-2563eb)](https://registry.modelcontextprotocol.io/v0.1/servers?search=toonflow-media-bridge)
+
 Zero-dependency CLI and MCP server connecting **[Toonflow](https://github.com/HBAI-Ltd/Toonflow-app)** (MIT) and AI short-drama storyboards to **unified Text, Image, and Async Video APIs** — with **character-sheet visual trait locking**, **zero-cost pre-flight video credit estimation** (`/v1/videos/estimate`), **offline SVG dry-run previews**, and **idempotent resumable batch rendering** (`Idempotency-Key` + SHA-256 checkpoint state).
 
 > Runs on Node.js 20+ with **zero `npm install`**. Defaults to [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=toonflow-media-bridge) (`https://api.ainestracloud.com/v1` — unify script LLMs, 4K/8K image models, and Seedance/Kling/Veo/Wan/MiniMax video generation behind one API key; see [API docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=toonflow-media-bridge)), or point `--base-url` at any compatible gateway.
