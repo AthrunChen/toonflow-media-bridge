@@ -5,13 +5,24 @@ import {
   estimateEpisodeCost,
 } from './bridge.mjs';
 
+const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'];
+const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
+
 const TOOLS = [
   {
     name: 'generate_toonflow_preset',
     description:
       'Generate unified OpenAI-compatible Text, Image, and Video provider presets for Toonflow-app and short-drama pipelines.',
+    annotations: {
+      title: 'Generate Toonflow Unified Preset',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         baseUrl: {
           type: 'string',
@@ -24,8 +35,16 @@ const TOOLS = [
     name: 'compile_episode_prompts',
     description:
       'Compile a Toonflow episode JSON by locking character visual traits and style bible into every shot prompt with deterministic idempotency keys.',
+    annotations: {
+      title: 'Compile Character-Locked Episode Prompts',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         episode: {
           type: 'object',
@@ -39,8 +58,16 @@ const TOOLS = [
     name: 'estimate_episode_cost',
     description:
       'Estimate pre-flight video rendering credits for a compiled or raw Toonflow episode before submitting paid video tasks.',
+    annotations: {
+      title: 'Estimate Short-Drama Episode Cost',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         episode: {
           type: 'object',
@@ -57,13 +84,17 @@ export async function handleRpcMessage(msg) {
   const { id, method, params } = msg;
 
   if (method === 'initialize') {
+    const requested = params?.protocolVersion;
+    const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(requested)
+      ? requested
+      : DEFAULT_PROTOCOL_VERSION;
     return {
       jsonrpc: '2.0',
       id,
       result: {
-        protocolVersion: '2024-11-05',
+        protocolVersion,
         capabilities: { tools: {} },
-        serverInfo: { name: 'toonflow-media-bridge', version: '1.0.0' },
+        serverInfo: { name: 'toonflow-media-bridge', version: '1.1.0' },
       },
     };
   }

@@ -1,6 +1,6 @@
 {
   "name": "toonflow-media-bridge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency CLI & MCP server connecting Toonflow-app and AI short-drama storyboards to unified Text, Image, and Video APIs with character-locked prompts, pre-flight cost estimates, and idempotent resumable rendering.",
   "type": "module",
   "license": "MIT",
@@ -8,7 +8,8 @@
     "toonflow-media-bridge": "./bin/toonflow-media-bridge.mjs"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "build:mcpb": "node scripts/build-mcpb.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

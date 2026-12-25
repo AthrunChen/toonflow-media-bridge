@@ -42,9 +42,11 @@ cd toonflow-media-bridge
 node bin/toonflow-media-bridge.mjs demo
 ```
 
-## Built-in MCP Server
+## Built-in MCP Server (Official MCP Registry & `.mcpb` Bundle)
 
-Expose `generate_toonflow_preset`, `compile_episode_prompts`, and `estimate_episode_cost` to Claude Code, Codex CLI, or Cursor:
+Published on the **Official MCP Registry** as `io.github.AthrunChen/toonflow-media-bridge` ([registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=toonflow-media-bridge)) with a one-click SHA-256 verified `.mcpb` Desktop Extension bundle on [GitHub Releases](https://github.com/AthrunChen/toonflow-media-bridge/releases/latest).
+
+Expose `generate_toonflow_preset`, `compile_episode_prompts`, and `estimate_episode_cost` (MCP `2025-03-26` with full tool annotations) to Claude Code, Codex CLI, or Cursor:
 
 ```json
 {

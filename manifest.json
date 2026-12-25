@@ -1,0 +1,36 @@
+{
+  "manifest_version": "0.3",
+  "name": "toonflow-media-bridge",
+  "display_name": "Toonflow Media Bridge MCP",
+  "version": "1.1.0",
+  "description": "Character-locked AI short-drama storyboard compiler, cost estimator & unified media presets via MCP.",
+  "author": {
+    "name": "AthrunChen",
+    "url": "https://github.com/AthrunChen"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AthrunChen/toonflow-media-bridge"
+  },
+  "homepage": "https://github.com/AthrunChen/toonflow-media-bridge",
+  "documentation": "https://docs.ainestracloud.com/",
+  "license": "MIT",
+  "keywords": ["mcp", "toonflow", "ai-short-drama", "storyboard", "video-api", "ainestra"],
+  "server": {
+    "type": "node",
+    "entry_point": "bin/toonflow-media-bridge.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/toonflow-media-bridge.mjs", "mcp"]
+    }
+  },
+  "tools": [
+    { "name": "generate_toonflow_preset", "description": "Generate unified Text, Image, and Async Video provider presets for Toonflow pipelines." },
+    { "name": "compile_episode_prompts", "description": "Lock character visual traits and style bible into every storyboard shot with Idempotency-Keys." },
+    { "name": "estimate_episode_cost", "description": "Estimate pre-flight video rendering credits before submitting paid video tasks." }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": ">=20.0.0" }
+  }
+}

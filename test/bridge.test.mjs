@@ -127,11 +127,20 @@ test('live estimate and render call mock OpenAI-compatible gateway with Idempote
 });
 
 test('MCP JSON-RPC handler lists tools and executes preset/compile/estimate cleanly', async () => {
-  const init = await handleRpcMessage({ jsonrpc: '2.0', id: 1, method: 'initialize' });
+  const init = await handleRpcMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } });
   assert.equal(init.result.serverInfo.name, 'toonflow-media-bridge');
+  assert.equal(init.result.protocolVersion, '2025-03-26');
 
   const listed = await handleRpcMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
   assert.equal(listed.result.tools.length, 3);
+  for (const tool of listed.result.tools) {
+    assert.equal(tool.annotations.readOnlyHint, true);
+    assert.equal(tool.inputSchema.additionalProperties, false);
+  }
+  const srv = JSON.parse(await fs.readFile(path.resolve('server.json'), 'utf8'));
+  assert.equal(srv.name, 'io.github.AthrunChen/toonflow-media-bridge');
+  assert.equal(srv.packages[0].registryType, 'mcpb');
+  assert.match(srv.packages[0].fileSha256, /^[a-f0-9]{64}$/);
 
   const presetRes = await handleRpcMessage({
     jsonrpc: '2.0',

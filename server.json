@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AthrunChen/toonflow-media-bridge",
+  "title": "Toonflow Media Bridge MCP",
+  "description": "Character-locked AI short-drama storyboard compiler, cost estimator & media presets via MCP.",
+  "websiteUrl": "https://github.com/AthrunChen/toonflow-media-bridge",
+  "repository": {
+    "url": "https://github.com/AthrunChen/toonflow-media-bridge",
+    "source": "github"
+  },
+  "version": "1.1.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/AthrunChen/toonflow-media-bridge/releases/download/v1.1.0/toonflow-media-bridge.mcpb",
+      "version": "1.1.0",
+      "fileSha256": "8aeee937af2c25851be0c4e0d01464398e326493b4bdf6250719ea5a0a0ba466",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
