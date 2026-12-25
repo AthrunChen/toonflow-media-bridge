@@ -384,7 +384,7 @@ export async function renderEpisodeAssets(compiled, options = {}) {
     }
 
     if (!apiKey) {
-      throw new Error('Missing API key. Set AINESTRA_API_KEY (or pass --dry-run for offline preview).');
+      throw new Error('Missing API key. Set AINESTRA_API_KEY (get key: https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=toonflow-media-bridge) or pass --dry-run for offline preview.');
     }
 
     const imgRes = await fetchImpl(`${baseUrl}/images/generations`, {
