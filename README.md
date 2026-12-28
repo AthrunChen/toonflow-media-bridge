@@ -1,5 +1,7 @@
 # Toonflow Media Bridge
 
+**English** | [简体中文](./README.zh-CN.md)
+
 [![Glama MCP Server Score](https://glama.ai/mcp/servers/AthrunChen/toonflow-media-bridge/badges/score.svg)](https://glama.ai/mcp/servers/AthrunChen/toonflow-media-bridge)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-Active-2563eb)](https://registry.modelcontextprotocol.io/v0.1/servers?search=toonflow-media-bridge)
 
@@ -45,18 +47,47 @@ cd toonflow-media-bridge
 node bin/toonflow-media-bridge.mjs demo
 ```
 
+## Ready-to-Run 1-Click Starter Episodes (`templates/`)
+
+Compile, estimate video credits, dry-run preview, and render either production episode template directly:
+
+| Template | Aspect | Shots | Use Case |
+| --- | --- | --- | --- |
+| [`templates/cyberpunk-rooftop-ep01.episode.json`](./templates/cyberpunk-rooftop-ep01.episode.json) | `9:16` | 6 (30s) | Vertical short-drama episode with locked dual leads (`seedream-5.5` + `seedance-2.0-mini-720p`) |
+| [`templates/wuxia-anime-pv-16x9.episode.json`](./templates/wuxia-anime-pv-16x9.episode.json) | `16:9` | 5 (24s) | Theatrical wuxia anime PV trailer (`gpt-image-2.6-sunburst` + `kling-v3-pro` 1080p) |
+
+```bash
+node bin/toonflow-media-bridge.mjs estimate templates/cyberpunk-rooftop-ep01.episode.json
+node bin/toonflow-media-bridge.mjs render templates/cyberpunk-rooftop-ep01.episode.json --out-dir ./ep01-renders --dry-run
+AINESTRA_API_KEY="<YOUR_API_KEY>" node bin/toonflow-media-bridge.mjs render templates/cyberpunk-rooftop-ep01.episode.json --out-dir ./ep01-renders --include-video
+```
+
+> Get a unified multimodal API key at [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=toonflow-media-bridge) · [Public Pricing](https://ainestracloud.com/pricing/?utm_source=github&utm_medium=oss&utm_campaign=toonflow-media-bridge)
+
 ## Built-in MCP Server (Official MCP Registry & `.mcpb` Bundle)
 
 Published on the **Official MCP Registry** as `io.github.AthrunChen/toonflow-media-bridge` ([registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=toonflow-media-bridge)) with a one-click SHA-256 verified `.mcpb` Desktop Extension bundle on [GitHub Releases](https://github.com/AthrunChen/toonflow-media-bridge/releases/latest).
 
-Expose `generate_toonflow_preset`, `compile_episode_prompts`, and `estimate_episode_cost` (MCP `2025-03-26` with full tool annotations) to Claude Code, Codex CLI, or Cursor:
+Exposes **3 annotated read-only tools** (`generate_toonflow_preset`, `compile_episode_prompts`, `estimate_episode_cost`) and **3 budget-guarded MCP Studio Prompts** (`prompts/list` & `prompts/get` on MCP `2025-03-26`):
+- `short_drama_episode_studio` — 6-shot 9:16 character-locked short-drama episode flow
+- `anime_pv_trailer_pipeline` — 5-shot 16:9 wuxia/anime PV trailer with pre-flight video quote
+- `brand_story_micro_film` — 5-shot commercial micro-film with `Idempotency-Key` & `X-Max-Cost` guard
+
+Copy-paste client configs are bundled in [`configs/`](./configs/):
+- [`configs/claude-desktop.json`](./configs/claude-desktop.json)
+- [`configs/cursor-mcp.json`](./configs/cursor-mcp.json)
+- [`configs/cline-mcp.json`](./configs/cline-mcp.json)
+- [`configs/docker-ghcr-mcp.json`](./configs/docker-ghcr-mcp.json)
 
 ```json
 {
   "mcpServers": {
     "toonflow-media-bridge": {
       "command": "npx",
-      "args": ["-y", "github:AthrunChen/toonflow-media-bridge", "mcp"]
+      "args": ["-y", "github:AthrunChen/toonflow-media-bridge", "mcp"],
+      "env": {
+        "AINESTRA_API_KEY": "sk-your-ainestra-key"
+      }
     }
   }
 }

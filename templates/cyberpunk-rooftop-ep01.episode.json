@@ -1,0 +1,73 @@
+{
+  "schema": "toonflow-episode/v1",
+  "title": "Cyberpunk Rooftop Ep.01 — The Signal Key",
+  "aspect": "9:16",
+  "styleBible": "Cinematic vertical anime-noir lighting, crisp linework, rain-soaked neon teal and amber reflections, consistent depth of field, zero embedded text",
+  "defaults": {
+    "imageModel": "seedream-5.5",
+    "videoModel": "seedance-2.0-mini-720p",
+    "resolution": "720p"
+  },
+  "characters": [
+    {
+      "id": "lin",
+      "name": "Lin",
+      "traits": "24-year-old woman, short jet-black bob hair, amber eyes, charcoal techwear trench coat with teal lapel pin"
+    },
+    {
+      "id": "kai",
+      "name": "Kai",
+      "traits": "26-year-old man, tousled silver-gray hair, rectangular titanium glasses, matte olive bomber jacket"
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "durationSec": 5,
+      "characters": ["lin"],
+      "camera": "slow push-in medium close-up",
+      "scene": "Rain-slicked midnight rooftop overlooking neon towers",
+      "action": "Lin raises her collar as distant skyline billboards flicker"
+    },
+    {
+      "id": "S02",
+      "durationSec": 4,
+      "characters": ["lin"],
+      "camera": "macro insert shot",
+      "scene": "Wet concrete rooftop railing under sodium streetlamp",
+      "action": "Lin pulls an engraved brass data key from her trench coat pocket"
+    },
+    {
+      "id": "S03",
+      "durationSec": 5,
+      "characters": ["lin", "kai"],
+      "camera": "over-the-shoulder two-shot, subtle handheld drift",
+      "scene": "Dim glass skybridge with amber reflections on brushed steel",
+      "action": "Kai intercepts Lin and whispers a warning while watching the elevators"
+    },
+    {
+      "id": "S04",
+      "durationSec": 5,
+      "characters": ["kai"],
+      "camera": "dynamic low-angle tracking shot",
+      "scene": "Narrow holographic transit corridor lined with flickering signs",
+      "action": "Kai sprints through shallow puddles looking back toward the exit gate"
+    },
+    {
+      "id": "S05",
+      "durationSec": 5,
+      "characters": ["lin", "kai"],
+      "camera": "wide dramatic silhouette",
+      "scene": "Vaulted subway archive chamber opening with warm golden light",
+      "action": "Lin inserts the brass key as massive steel doors begin to part"
+    },
+    {
+      "id": "S06",
+      "durationSec": 6,
+      "characters": ["lin"],
+      "camera": "slow crane pull-back cliffhanger",
+      "scene": "Dawn mist breaking over rain-washed city skyline",
+      "action": "Lin looks straight toward the horizon as the signal tower lights up"
+    }
+  ]
+}

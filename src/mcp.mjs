@@ -4,6 +4,7 @@ import {
   compileEpisode,
   estimateEpisodeCost,
 } from './bridge.mjs';
+import { MCP_PROMPTS, getMcpPrompt } from './prompts.mjs';
 
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'];
 const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
@@ -93,7 +94,7 @@ export async function handleRpcMessage(msg) {
       id,
       result: {
         protocolVersion,
-        capabilities: { tools: {} },
+        capabilities: { tools: {}, prompts: { listChanged: false } },
         serverInfo: { name: 'toonflow-media-bridge', version: '1.1.0' },
       },
     };
@@ -108,6 +109,30 @@ export async function handleRpcMessage(msg) {
       jsonrpc: '2.0',
       id,
       result: { tools: TOOLS },
+    };
+  }
+
+  if (method === 'prompts/list') {
+    return {
+      jsonrpc: '2.0',
+      id,
+      result: { prompts: MCP_PROMPTS },
+    };
+  }
+
+  if (method === 'prompts/get') {
+    const prompt = getMcpPrompt(params?.name, params?.arguments || {});
+    if (!prompt) {
+      return {
+        jsonrpc: '2.0',
+        id,
+        error: { code: -32602, message: `Unknown prompt: ${params?.name || ''}` },
+      };
+    }
+    return {
+      jsonrpc: '2.0',
+      id,
+      result: prompt,
     };
   }
 

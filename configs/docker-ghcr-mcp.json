@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "toonflow-media-bridge": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "-e",
+        "AINESTRA_API_KEY",
+        "ghcr.io/athrunchen/toonflow-media-bridge:latest"
+      ],
+      "env": {
+        "AINESTRA_API_KEY": "sk-your-ainestra-key"
+      }
+    }
+  }
+}

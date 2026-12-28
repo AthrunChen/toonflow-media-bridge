@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "toonflow-media-bridge": {
+      "command": "npx",
+      "args": ["-y", "github:AthrunChen/toonflow-media-bridge", "mcp"],
+      "env": {
+        "AINESTRA_API_KEY": "sk-your-ainestra-key"
+      }
+    }
+  }
+}

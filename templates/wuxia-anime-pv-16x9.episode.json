@@ -1,0 +1,65 @@
+{
+  "schema": "toonflow-episode/v1",
+  "title": "Moonlit Bamboo — Wuxia Anime PV (16:9)",
+  "aspect": "16:9",
+  "styleBible": "High-budget theatrical anime cinematography, ink-wash atmospheric mist, silver moonlight rim lighting, crisp cel-shaded action silhouettes, zero text",
+  "defaults": {
+    "imageModel": "gpt-image-2.6-sunburst",
+    "videoModel": "kling-v3-pro",
+    "resolution": "1080p"
+  },
+  "characters": [
+    {
+      "id": "shen",
+      "name": "Shen",
+      "traits": "Young wandering swordsman, high-tied dark ink hair, white-and-indigo layered silk robe, silver jade waist pendant"
+    },
+    {
+      "id": "yue",
+      "name": "Yue",
+      "traits": "Masked bamboo-forest sentinel, flowing crimson scarf, dark lacquered light armor, slender longsword"
+    }
+  ],
+  "shots": [
+    {
+      "id": "PV01",
+      "durationSec": 5,
+      "characters": ["shen"],
+      "camera": "sweeping aerial wide establishing shot",
+      "scene": "Endless sea of emerald bamboo swaying beneath a giant silver full moon",
+      "action": "Shen stands poised atop a bending bamboo crown as wind carries loose leaves"
+    },
+    {
+      "id": "PV02",
+      "durationSec": 4,
+      "characters": ["yue"],
+      "camera": "tight profile close-up",
+      "scene": "Misty stone lantern bridge over dark mountain stream",
+      "action": "Yue's crimson scarf whips across frame as fingers rest on the sword hilt"
+    },
+    {
+      "id": "PV03",
+      "durationSec": 5,
+      "characters": ["shen", "yue"],
+      "camera": "fast circular orbit two-shot",
+      "scene": "Moonlit courtyard dusted with drifting bamboo leaves",
+      "action": "Steel meets steel in a burst of golden sparks slicing through drifting mist"
+    },
+    {
+      "id": "PV04",
+      "durationSec": 5,
+      "characters": ["shen"],
+      "camera": "low-angle slow-motion heroic push-in",
+      "scene": "Ancient cliffside pavilion overlooking swirling sea of clouds",
+      "action": "Shen draws an arc of luminous ink-blue sword qi into the night sky"
+    },
+    {
+      "id": "PV05",
+      "durationSec": 5,
+      "characters": ["shen", "yue"],
+      "camera": "calm wide horizon finale with negative space for title card",
+      "scene": "First golden rays of sunrise warming the distant mountain peaks",
+      "action": "Both silhouettes pause on opposite ridges as mist clears below"
+    }
+  ]
+}

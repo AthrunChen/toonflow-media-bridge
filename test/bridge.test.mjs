@@ -9,6 +9,7 @@ import {
   compileEpisode,
   createStarterEpisode,
   estimateEpisodeCost,
+  normalizeBaseUrl,
   renderEpisodeAssets,
   resolveSafePath,
 } from '../src/bridge.mjs';
@@ -150,4 +151,70 @@ test('MCP JSON-RPC handler lists tools and executes preset/compile/estimate clea
   });
   const parsed = JSON.parse(presetRes.result.content[0].text);
   assert.equal(parsed.gateway.baseUrl, buildToonflowPreset().gateway.baseUrl);
+});
+
+test('MCP prompts/list & prompts/get expose 3 budget-guarded studio prompts', async () => {
+  const init = await handleRpcMessage({ jsonrpc: '2.0', id: 10, method: 'initialize', params: { protocolVersion: '2025-03-26' } });
+  assert.deepEqual(init.result.capabilities.prompts, { listChanged: false });
+
+  const listed = await handleRpcMessage({ jsonrpc: '2.0', id: 11, method: 'prompts/list' });
+  assert.equal(listed.result.prompts.length, 3);
+  assert.deepEqual(
+    listed.result.prompts.map((p) => p.name),
+    ['short_drama_episode_studio', 'anime_pv_trailer_pipeline', 'brand_story_micro_film'],
+  );
+
+  const got = await handleRpcMessage({
+    jsonrpc: '2.0',
+    id: 12,
+    method: 'prompts/get',
+    params: {
+      name: 'short_drama_episode_studio',
+      arguments: {
+        episode_title: 'Neon Rooftop Ep.01',
+        lead_characters: 'Lin and Kai',
+        max_cost_usd: '1.75',
+      },
+    },
+  });
+  assert.equal(got.result.messages.length, 1);
+  assert.match(got.result.messages[0].content.text, /max_cost_usd: 1\.75/);
+  assert.match(got.result.messages[0].content.text, /utm_campaign=toonflow-media-bridge/);
+
+  const unknown = await handleRpcMessage({
+    jsonrpc: '2.0',
+    id: 13,
+    method: 'prompts/get',
+    params: { name: 'missing_prompt' },
+  });
+  assert.equal(unknown.error.code, -32602);
+});
+
+test('starter episode templates, MCP client configs, and HTTPS baseUrl guard validate cleanly offline', async () => {
+  assert.equal(normalizeBaseUrl('https://api.ainestracloud.com/v1/'), 'https://api.ainestracloud.com/v1');
+  assert.throws(() => normalizeBaseUrl('http://api.ainestracloud.com/v1'), /https:\/\//i);
+  assert.throws(() => normalizeBaseUrl('https://user:pass@api.ainestracloud.com/v1'), /credentials/i);
+
+  for (const cfg of ['claude-desktop.json', 'cursor-mcp.json', 'cline-mcp.json', 'docker-ghcr-mcp.json']) {
+    const parsed = JSON.parse(await fs.readFile(path.resolve('configs', cfg), 'utf8'));
+    assert.ok(parsed.mcpServers['toonflow-media-bridge'], `${cfg} missing toonflow-media-bridge entry`);
+  }
+
+  for (const [tpl, expectedShots] of [
+    ['cyberpunk-rooftop-ep01.episode.json', 6],
+    ['wuxia-anime-pv-16x9.episode.json', 5],
+  ]) {
+    const ep = JSON.parse(await fs.readFile(path.resolve('templates', tpl), 'utf8'));
+    const compiled = compileEpisode(ep);
+    assert.equal(compiled.shotCount, expectedShots);
+    const est = await estimateEpisodeCost(compiled, { live: false });
+    assert.ok(est.totalEstimatedCredits > 0);
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'toonflow-tpl-'));
+    try {
+      const dry = await renderEpisodeAssets(compiled, { outDir: tmp, dryRun: true, includeVideo: true });
+      assert.equal(dry.results.length, expectedShots);
+    } finally {
+      await fs.rm(tmp, { recursive: true, force: true });
+    }
+  }
 });

@@ -12,6 +12,19 @@ export const ASPECT_TO_SIZE = {
 
 export function normalizeBaseUrl(rawUrl) {
   const cleaned = String(rawUrl || DEFAULT_BASE_URL).trim().replace(/\/+$/, '');
+  let parsed;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    throw new Error(`Invalid base URL: ${cleaned}`);
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error('Base URL must not embed credentials');
+  }
+  const isLoopback = parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost' || parsed.hostname === '::1';
+  if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && isLoopback)) {
+    throw new Error(`Base URL must use https:// (received ${parsed.protocol})`);
+  }
   return cleaned.endsWith('/v1') ? cleaned : `${cleaned}/v1`;
 }
 
@@ -337,7 +350,12 @@ export async function renderEpisodeAssets(compiled, options = {}) {
   const includeVideo = Boolean(options.includeVideo);
   const baseUrl = normalizeBaseUrl(options.baseUrl);
   const apiKey = options.apiKey || '';
+  const maxCostUsd = options.maxCostUsd;
   const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const budgetHeaders =
+    Number.isFinite(Number(maxCostUsd)) && Number(maxCostUsd) > 0
+      ? { 'x-max-cost': String(Number(maxCostUsd)) }
+      : {};
 
   await fs.mkdir(outDir, { recursive: true });
   const statePath = resolveSafePath(outDir, '.toonflow-bridge.state.json');
@@ -392,6 +410,8 @@ export async function renderEpisodeAssets(compiled, options = {}) {
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${apiKey}`,
+        'idempotency-key': `img-${shot.idempotencyKey}`,
+        ...budgetHeaders,
       },
       body: JSON.stringify({
         model: shot.imageModel,
@@ -424,6 +444,7 @@ export async function renderEpisodeAssets(compiled, options = {}) {
           'content-type': 'application/json',
           authorization: `Bearer ${apiKey}`,
           'idempotency-key': shot.idempotencyKey,
+          ...budgetHeaders,
         },
         body: JSON.stringify({
           model: shot.videoModel,
